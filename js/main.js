@@ -36,9 +36,9 @@
   const play = new IntersectionObserver(es => es.forEach(e => { const v = e.target, ac = v.closest('.ac'); v._on = e.isIntersecting; if (v._on && !RM && (!ac || !wide.matches || ac.classList.contains('on'))) { src(v); v.play().catch(() => { }); } else v.pause(); }), { threshold: .05 });
   $$('video[data-lazy]').forEach(v => { near.observe(v); play.observe(v); });
   // соседние окна кухни докачиваем по одному, пока гость смотрит на первое
-  if (wide.matches && !RM) new IntersectionObserver((e, o) => {
-    if (!e[0].isIntersecting) return; o.disconnect(); const q = $$('.ac video');
-    const nx = () => { const v = q.shift(); if (!v) return; if (v.readyState > 3) return nx(); let d = 0; const go = () => d++ || nx(); v.addEventListener('canplaythrough', go, { once: true }); setTimeout(go, 9000); v.preload = 'auto'; src(v); };
+  let kit = false, asked = false; if (wide.matches && !RM) new IntersectionObserver(e => {
+    kit = e[0].isIntersecting; if (!kit || asked) return; asked = true; const q = $$('.ac video');
+    const nx = () => { if (!kit) { asked = false; return; } const v = q.shift(); if (!v) return; if (v.readyState > 3) return nx(); let d = 0; const go = () => d++ || nx(); v.addEventListener('canplaythrough', go, { once: true }); setTimeout(go, 9000); v.preload = 'auto'; src(v); };
     warmed === 2 ? nx() : addEventListener('warm', nx, { once: true });
   }, { rootMargin: '30% 0px' }).observe($('.ac-row'));
 

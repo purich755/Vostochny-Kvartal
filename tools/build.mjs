@@ -113,7 +113,7 @@ const body = `
   <div class="ev-g">
     <div class="ev-t"><h2>${ty('Вечером играет музыка из Бухары')}</h2><p>${ty('Скрипка, живой вокал, а по выходным восточные танцы прямо между столиками.')}</p>
       <button class="btn snd" type="button" data-sound aria-pressed="false">${ic('off')}${ic('on')}<span>Включить скрипку</span></button></div>
-    <div class="ev-main">${`<video data-lazy="violin" data-h264 data-poster="assets/video/violin.jpg" muted loop playsinline preload="none" width="810" height="1440" aria-label="Скрипач играет в зале ресторана"></video>`}</div>
+    <div class="ev-main">${`<video data-lazy="violin" data-poster="assets/video/violin.jpg" muted loop playsinline preload="none" width="810" height="1440" aria-label="Скрипач играет в зале ресторана"></video>`}</div>
     <div class="ev-dance">${vid('dance', { w: 900, h: 1600, alt: 'Восточный танец в зале' })}</div>
     <div class="ev-tango">${img('dancer', 'Танцовщица с синим платком в свете прожекторов')}</div>
     <div class="ev-hall">${img('tango', 'Пара танцует в синем свете сцены')}</div>
@@ -189,4 +189,4 @@ const html = `<!DOCTYPE html>
 ${['js/vendor/gsap.min.js', 'js/vendor/ScrollTrigger.min.js', 'js/vendor/SplitText.min.js', 'js/vendor/lenis.min.js', 'js/hero.js', 'js/main.js'].map(f => `<script defer src="${h(f)}"></script>`).join('\n')}
 </body></html>`;
 const vis = html.replace(/<(style|script)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' '); if (/[—–]/.test(vis)) console.log('ТИРЕ:', vis.match(/.{30}[—–].{30}/g));
-fs.writeFileSync('index.html', html); console.log('index.html', (html.length / 1024).toFixed(0), 'КБ');
+fs.writeFileSync('index.html', html.replace(/<video data-lazy="([\w-]+)"/g, (m, n) => `${m} style="background:url(data:image/webp;base64,${Q['v-' + n]}) 50%/cover"`)); console.log('index.html', (html.length / 1024).toFixed(0), 'КБ');

@@ -39,7 +39,7 @@
   if (wide.matches && !RM) new IntersectionObserver((e, o) => {
     if (!e[0].isIntersecting) return; o.disconnect(); const q = $$('.ac video');
     const nx = () => { const v = q.shift(); if (!v) return; if (v.readyState > 3) return nx(); let d = 0; const go = () => d++ || nx(); v.addEventListener('canplaythrough', go, { once: true }); setTimeout(go, 9000); v.preload = 'auto'; src(v); };
-    nx();
+    warmed === 2 ? nx() : addEventListener('warm', nx, { once: true });
   }, { rootMargin: '30% 0px' }).observe($('.ac-row'));
 
   /* ---------- предзагрузка: сцена входа первая, дальше казан и фото по порядку ---------- */
@@ -47,18 +47,18 @@
   const posters = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { poster(e.target); posters.unobserve(e.target); } }), { rootMargin: '1800px 1200px' });
   $$('video[data-poster]').forEach(v => posters.observe(v));
   // лента залов едет вбок: её фото нужны заранее все сразу
-  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); $$('.halls img').forEach(i => { i.loading = 'eager'; }); } }, { rootMargin: '250% 0px' }).observe($('.halls'));
+  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); $$('.halls img').forEach(i => { i.fetchPriority = 'high'; i.loading = 'eager'; }); } }, { rootMargin: '250% 0px' }).observe($('.halls'));
   let warmed = false;
   const warm = () => {
-    if (warmed || (navigator.connection && navigator.connection.saveData)) return; warmed = true; dispatchEvent(new Event('warm'));
+    if (warmed || (navigator.connection && navigator.connection.saveData)) return; warmed = true; let left = 4;
     const q = $$('img[loading=lazy],video[data-poster]');
     const nx = () => {
-      const n = q.shift(); if (!n) return;
+      const n = q.shift(); if (!n) { if (!--left) { warmed = 2; dispatchEvent(new Event('warm')); } return; }
       if (n.tagName === 'VIDEO') { const i = new Image(); i.onload = i.onerror = () => { poster(n); nx(); }; i.src = n.dataset.poster || n.poster; return; }
       if (n.complete && n.naturalWidth) return nx();
       n.addEventListener('load', nx, { once: true }); n.addEventListener('error', nx, { once: true }); n.loading = 'eager';
     };
-    for (let i = 0; i < 3; i++) nx();
+    for (let i = 0; i < 4; i++) nx();
   };
   const t0 = performance.now(), wait = setInterval(() => { const E = window.__enter; if (document.readyState === 'complete' && ((E && E.ready && E.ready.all) || de.classList.contains('flat') || performance.now() - t0 > 9000)) { clearInterval(wait); warm(); } }, 250);
 

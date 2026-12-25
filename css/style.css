@@ -71,7 +71,7 @@ b{font-weight:700}
 .e2,.e3{bottom:7vh;font-size:clamp(3.4rem,9.4vw,10.5rem);text-shadow:0 2px 40px rgba(28,11,6,.65)}
 .e3{text-align:right;transform-origin:100% 100%}
 .e4{top:15vh;text-align:center;font-size:clamp(3.2rem,9vw,10.4rem);color:#FFE9C0;text-shadow:0 0 60px rgba(120,40,10,.45)}
-.e4:before{content:"";position:absolute;z-index:-1;left:-50vw;right:-50vw;top:-15vh;height:62vh;background:linear-gradient(180deg,rgba(44,16,30,.7),rgba(66,22,28,.52) 52%,rgba(90,30,20,0))}
+.e4:before{content:"";position:absolute;z-index:-1;left:-50vw;right:-50vw;top:-65vh;height:112vh;background:linear-gradient(180deg,rgba(44,16,30,.72) 45%,rgba(66,22,28,.62) 76%,rgba(90,30,20,0))}
 .e-flat{display:none}
 .flat .enter{height:auto}.flat .enter .stage{position:relative}.flat .enter canvas,.flat .e2,.flat .e3,.flat .e4{display:none}
 .flat .e-flat{display:grid;grid-template-columns:.76fr 1.5fr;gap:0}.flat .e-flat img{width:100%;height:100%;object-fit:cover;max-height:90vh}

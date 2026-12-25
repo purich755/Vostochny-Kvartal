@@ -32,7 +32,8 @@
   /* ---------- видео: грузим рядом с экраном, играем только на экране ---------- */
   const probe = document.createElement('video'), av1 = probe.canPlayType('video/mp4; codecs="av01.0.08M.08"') === 'probably';
   const src = v => { if (v.src) return; v.src = `assets/video/${v.dataset.lazy}${av1 && !('h264' in v.dataset) ? '.av1' : ''}.mp4`; v.addEventListener('error', () => { if (v.src.includes('.av1')) { v.src = v.src.replace('.av1', ''); v._on && v.play().catch(() => { }); } }); };
-  const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const v = e.target; if (!v.closest('.ac') || !wide.matches || v.closest('.ac.on')) { v.preload = 'auto'; src(v); } } }), { rootMargin: '900px 300px' });
+  let warmed = false; const ahead = v => { if (!v.closest('.ac') || !wide.matches || v.closest('.ac.on')) { v.preload = 'auto'; src(v); } }; addEventListener('warm', () => $$('video[data-lazy]').forEach(v => v._near && ahead(v)), { once: true });
+  const near = new IntersectionObserver(es => es.forEach(e => { const v = e.target; v._near = e.isIntersecting; if (v._near && warmed === 2) ahead(v); }), { rootMargin: '900px 300px' });
   const play = new IntersectionObserver(es => es.forEach(e => { const v = e.target, ac = v.closest('.ac'); v._on = e.isIntersecting; if (v._on && !RM && (!ac || !wide.matches || ac.classList.contains('on'))) { src(v); v.play().catch(() => { }); } else v.pause(); }), { threshold: .05 });
   $$('video[data-lazy]').forEach(v => { near.observe(v); play.observe(v); });
   // соседние окна кухни докачиваем по одному, пока гость смотрит на первое
@@ -48,7 +49,6 @@
   $$('video[data-poster]').forEach(v => posters.observe(v));
   // лента залов едет вбок: её фото нужны заранее все сразу
   new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); $$('.halls img').forEach(i => { i.fetchPriority = 'high'; i.loading = 'eager'; }); } }, { rootMargin: '250% 0px' }).observe($('.halls'));
-  let warmed = false;
   const warm = () => {
     if (warmed || (navigator.connection && navigator.connection.saveData)) return; warmed = true; let left = 4;
     const q = $$('img[loading=lazy],video[data-poster]');

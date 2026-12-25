@@ -35,6 +35,32 @@
   const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const v = e.target; if (!v.closest('.ac') || !wide.matches || v.closest('.ac.on')) { v.preload = 'auto'; src(v); } } }), { rootMargin: '900px 300px' });
   const play = new IntersectionObserver(es => es.forEach(e => { const v = e.target, ac = v.closest('.ac'); v._on = e.isIntersecting; if (v._on && !RM && (!ac || !wide.matches || ac.classList.contains('on'))) { src(v); v.play().catch(() => { }); } else v.pause(); }), { threshold: .05 });
   $$('video[data-lazy]').forEach(v => { near.observe(v); play.observe(v); });
+  // соседние окна кухни докачиваем по одному, пока гость смотрит на первое
+  if (wide.matches && !RM) new IntersectionObserver((e, o) => {
+    if (!e[0].isIntersecting) return; o.disconnect(); const q = $$('.ac video');
+    const nx = () => { const v = q.shift(); if (!v) return; if (v.readyState > 3) return nx(); let d = 0; const go = () => d++ || nx(); v.addEventListener('canplaythrough', go, { once: true }); setTimeout(go, 9000); v.preload = 'auto'; src(v); };
+    nx();
+  }, { rootMargin: '30% 0px' }).observe($('.ac-row'));
+
+  /* ---------- предзагрузка: сцена входа первая, дальше казан и фото по порядку ---------- */
+  const poster = v => { if (v.dataset.poster) { v.poster = v.dataset.poster; v.removeAttribute('data-poster'); } };
+  const posters = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { poster(e.target); posters.unobserve(e.target); } }), { rootMargin: '1800px 1200px' });
+  $$('video[data-poster]').forEach(v => posters.observe(v));
+  // лента залов едет вбок: её фото нужны заранее все сразу
+  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); $$('.halls img').forEach(i => { i.loading = 'eager'; }); } }, { rootMargin: '250% 0px' }).observe($('.halls'));
+  let warmed = false;
+  const warm = () => {
+    if (warmed || (navigator.connection && navigator.connection.saveData)) return; warmed = true; dispatchEvent(new Event('warm'));
+    const q = $$('img[loading=lazy],video[data-poster]');
+    const nx = () => {
+      const n = q.shift(); if (!n) return;
+      if (n.tagName === 'VIDEO') { const i = new Image(); i.onload = i.onerror = () => { poster(n); nx(); }; i.src = n.dataset.poster || n.poster; return; }
+      if (n.complete && n.naturalWidth) return nx();
+      n.addEventListener('load', nx, { once: true }); n.addEventListener('error', nx, { once: true }); n.loading = 'eager';
+    };
+    for (let i = 0; i < 3; i++) nx();
+  };
+  const t0 = performance.now(), wait = setInterval(() => { const E = window.__enter; if (document.readyState === 'complete' && ((E && E.ready && E.ready.all) || de.classList.contains('flat') || performance.now() - t0 > 9000)) { clearInterval(wait); warm(); } }, 250);
 
   /* ---------- арка: контур в пикселях ---------- */
   const arch = (x, y, w, h) => { const p = (a, b) => `${(x + a * w).toFixed(1)} ${(y + b * w).toFixed(1)}`, b = (y + h).toFixed(1); return `path("M${x.toFixed(1)} ${b}V${(y + .56 * w).toFixed(1)}C${p(0, .32)} ${p(.13, .2)} ${p(.3, .125)}C${p(.4, .08)} ${p(.46, .05)} ${p(.5, 0)}C${p(.54, .05)} ${p(.6, .08)} ${p(.7, .125)}C${p(.87, .2)} ${p(1, .32)} ${p(1, .56)}V${b}Z")`; };
@@ -48,7 +74,7 @@
     if (RM) { const s = [6, 20, 42, 62, 72, 100]; st.forEach(l => l.classList.add('on')); full.style.display = 'none'; const i = new Image(); i.src = dir + String(s[5]).padStart(3, '0') + '.webp'; i.onload = () => { g.drawImage(i, 0, 0, cv.width, cv.height); cv.classList.add('on'); }; return; }
     // сначала каждый восьмой кадр, потом всё остальное: прокрутка работает сразу
     const order = []; for (const k of [8, 4, 2, 1]) for (let i = 0; i < N; i += k) if (!order.includes(i)) order.push(i);
-    let started = false; const start = () => { if (started) return; started = true; let k = 0; const next = () => { if (k >= order.length) return; const i = order[k++], o = new Image(); o.src = dir + String(i).padStart(3, '0') + '.webp'; o.decode().then(() => { im[i] = o; last = -1; }).catch(() => { }).finally(next); }; for (let j = 0; j < 8; j++) next(); };
+    let started = false; const start = () => { if (started) return; started = true; let k = 0; const next = () => { if (k >= order.length) return; const i = order[k++], o = new Image(); o.src = dir + String(i).padStart(3, '0') + '.webp'; o.decode().then(() => { im[i] = o; last = -1; }).catch(() => { }).finally(next); }; for (let j = 0; j < 6; j++) next(); }; addEventListener('warm', start, { once: true });
     new IntersectionObserver((e, o) => e[0].isIntersecting && (start(), o.disconnect()), { rootMargin: '250% 0px' }).observe(sec);
     const got = (i, d) => { for (; i >= 0 && i < N; i += d) if (im[i]) return i; return -1; };
     // доли скролла на шаг: кадры начала шага

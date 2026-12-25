@@ -5,7 +5,7 @@ const h = f => f + '?v=' + crypto.createHash('md5').update(fs.readFileSync(f)).d
 const rub = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, N) + N + '₽';
 const ty = s => s.replace(/(^|[\s(«])(а|в|во|и|к|ко|на|не|но|о|об|от|по|с|со|у|за|из|до|для|без|как|или|мы|вы|он|ни)\s+/gi, (m, a, b) => a + b + N).replace(/(^|[\s(«\u00a0])(а|в|и|к|на|не|о|от|по|с|у|за|из|до)\s+/gi, (m, a, b) => a + b + N).replace(/(\d) (₽|г|мин|гост|сантим)/g, `$1${N}$2`);
 const img = (n, alt, o = {}) => { const [w, hh] = S[n] || (() => { throw new Error('нет размера ' + n); })(); const dir = o.dir || 'img'; return `<img src="assets/${dir}/${n}.webp" width="${w}" height="${hh}" alt="${alt}"${o.eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"${Q[n] ? ` style="background:url(data:image/webp;base64,${Q[n]}) 50%/cover"` : ''}${o.x ? ' ' + o.x : ''}>`; };
-const vid = (n, o = {}) => `<video ${o.live ? 'data-live' : 'data-lazy'}="${n}" poster="assets/video/${n}.jpg" muted loop playsinline preload="none"${o.w ? ` width="${o.w}" height="${o.h}"` : ''} aria-label="${o.alt || ''}"${o.x ? ' ' + o.x : ''}></video>`;
+const vid = (n, o = {}) => `<video ${o.live ? 'data-live' : 'data-lazy'}="${n}" data-poster="assets/video/${n}.jpg" muted loop playsinline preload="none"${o.w ? ` width="${o.w}" height="${o.h}"` : ''} aria-label="${o.alt || ''}"${o.x ? ' ' + o.x : ''}></video>`;
 const logo = rd('src/logo.svg').replace('<svg', '<svg class="word" aria-hidden="true"'), logo2 = rd('src/logo2.svg').replace('<svg', '<svg class="word2" aria-hidden="true"'), ros = '<img src="assets/img/rosette.svg" width="690" height="690" alt="" loading="lazy">';
 const url = 'https://purich755.github.io/Vostochny-Kvartal/', title = 'Восточный квартал: узбекская и кавказская кухня у моря в Сочи', desc = 'Ресторан на Приморской, 7, напротив Зимнего театра. Плов из казана каждый день в 13:00 и 19:00, мангал, хачапури, живая музыка. Ежедневно с 10:00 до 00:00.';
 const TEL = '+79882391099', tel = '+7' + N + '988' + N + '239-10-99', ROUTE = 'https://yandex.ru/maps/?rtext=~43.571359,39.728892&rtt=auto';
@@ -113,7 +113,7 @@ const body = `
   <div class="ev-g">
     <div class="ev-t"><h2>${ty('Вечером играет музыка из Бухары')}</h2><p>${ty('Скрипка, живой вокал, а по выходным восточные танцы прямо между столиками.')}</p>
       <button class="btn snd" type="button" data-sound aria-pressed="false">${ic('off')}${ic('on')}<span>Включить скрипку</span></button></div>
-    <div class="ev-main">${`<video data-lazy="violin" data-h264 poster="assets/video/violin.jpg" muted loop playsinline preload="none" width="810" height="1440" aria-label="Скрипач играет в зале ресторана"></video>`}</div>
+    <div class="ev-main">${`<video data-lazy="violin" data-h264 data-poster="assets/video/violin.jpg" muted loop playsinline preload="none" width="810" height="1440" aria-label="Скрипач играет в зале ресторана"></video>`}</div>
     <div class="ev-dance">${vid('dance', { w: 900, h: 1600, alt: 'Восточный танец в зале' })}</div>
     <div class="ev-tango">${img('dancer', 'Танцовщица с синим платком в свете прожекторов')}</div>
     <div class="ev-hall">${img('tango', 'Пара танцует в синем свете сцены')}</div>
